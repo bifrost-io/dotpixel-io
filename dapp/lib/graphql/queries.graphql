@@ -1,0 +1,195 @@
+# Query all pixels for a specific round
+# Used for canvas rendering and heatmap visualization
+query Pixels($round: BigInt!, $first: Int = 1000, $skip: Int = 0) {
+  pixels(
+    where: { round: $round }
+    first: $first
+    skip: $skip
+    orderBy: lastBoughtAt
+    orderDirection: desc
+  ) {
+    id
+    round
+    x
+    y
+    owner
+    colorR
+    colorG
+    colorB
+    price
+    buyCount
+    lastBoughtAt
+    lastTransactionHash
+  }
+}
+
+# Query top users for leaderboard
+# Supports multiple sorting dimensions
+query Users(
+  $first: Int = 100
+  $skip: Int = 0
+  $orderBy: User_orderBy = points
+  $orderDirection: OrderDirection = desc
+) {
+  users(
+    first: $first
+    skip: $skip
+    orderBy: $orderBy
+    orderDirection: $orderDirection
+  ) {
+    id
+    pixelCount
+    totalBought
+    totalSpent
+    totalClaimed
+    points
+    registered
+    inviter
+    lastActive
+    fomoRewardTotal
+    fomoRewardClaimed
+    fomoRewardUnclaimed
+    fomoPrincipalTotal
+  }
+}
+
+# Query a single user's stats
+# Used for user profile and dashboard
+query User($id: ID!) {
+  user(id: $id) {
+    id
+    pixelCount
+    totalBought
+    totalSpent
+    totalClaimed
+    points
+    registered
+    inviter
+    lastActive
+    fomoRewardTotal
+    fomoRewardClaimed
+    fomoRewardUnclaimed
+    fomoPrincipalTotal
+  }
+}
+
+# Query invitation page aggregated data
+# Used for invitation rewards and commission tracking
+query InvitationPage($user: Bytes!, $first: Int = 20, $skip: Int = 0) {
+  inviteUserStat(id: $user) {
+    id
+    totalInviterReward
+    updatedAt
+  }
+  claimedLogs(
+    where: { to: $user }
+    first: $first
+    skip: $skip
+    orderBy: blockTimestamp
+    orderDirection: desc
+  ) {
+    amount
+    blockTimestamp
+    transactionHash
+  }
+  batchPixelsBoughtLogs(
+    where: { user: $user }
+    first: $first
+    skip: $skip
+    orderBy: blockTimestamp
+    orderDirection: desc
+  ) {
+    inviter
+    totalValue
+    totalInviterReward
+    blockTimestamp
+    transactionHash
+  }
+}
+
+# Query pixel purchase history
+# Used for transaction history and pixel detail view
+query BoughtPixels(
+  $user: Bytes
+  $round: BigInt
+  $x: BigInt
+  $y: BigInt
+  $blockTimestamp_gte: BigInt
+  $first: Int = 50
+  $skip: Int = 0
+  $orderBy: BoughtPixel_orderBy = blockTimestamp
+  $orderDirection: OrderDirection = desc
+) {
+  boughtPixels(
+    where: { user: $user, round: $round, x: $x, y: $y, blockTimestamp_gte: $blockTimestamp_gte }
+    first: $first
+    skip: $skip
+    orderBy: $orderBy
+    orderDirection: $orderDirection
+  ) {
+    id
+    user
+    round
+    x
+    y
+    colorR
+    colorG
+    colorB
+    price
+    blockNumber
+    blockTimestamp
+    transactionHash
+  }
+}
+
+# Query contributor reward claim history
+# Used for transaction history
+query ContributorRewardClaimeds(
+  $user: Bytes!
+  $blockTimestamp_gte: BigInt
+  $first: Int = 50
+  $skip: Int = 0
+  $orderBy: ContributorRewardClaimed_orderBy = blockTimestamp
+  $orderDirection: OrderDirection = desc
+) {
+  contributorRewardClaimeds(
+    where: { user: $user, blockTimestamp_gte: $blockTimestamp_gte }
+    first: $first
+    skip: $skip
+    orderBy: $orderBy
+    orderDirection: $orderDirection
+  ) {
+    id
+    user
+    totalReward
+    blockNumber
+    blockTimestamp
+    transactionHash
+  }
+}
+
+# Query FOMO reward claim history
+# Used for transaction history
+query FomoRewardClaimeds(
+  $user: Bytes!
+  $blockTimestamp_gte: BigInt
+  $first: Int = 50
+  $skip: Int = 0
+  $orderBy: FomoRewardClaimed_orderBy = blockTimestamp
+  $orderDirection: OrderDirection = desc
+) {
+  fomoRewardClaimeds(
+    where: { user: $user, blockTimestamp_gte: $blockTimestamp_gte }
+    first: $first
+    skip: $skip
+    orderBy: $orderBy
+    orderDirection: $orderDirection
+  ) {
+    id
+    user
+    totalReward
+    blockNumber
+    blockTimestamp
+    transactionHash
+  }
+}

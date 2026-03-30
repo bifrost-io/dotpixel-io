@@ -1,0 +1,91 @@
+services:
+  bff:
+    build:
+      context: ./bff
+    network_mode: host
+    depends_on:
+    - graph-node
+    - redis
+    restart: unless-stopped
+    environment:
+      SUBGRAPH_URL: http://localhost:8000/subgraphs/name/dot-pixel
+      PORT: 8091
+      PAGE_SIZE: 1000
+      MAX_TOTAL_ROWS: 200000
+      REQUEST_TIMEOUT_MS: 15000
+      REDIS_URL: redis://localhost:6379
+      ALL_PIXELS_CACHE_TTL_SECONDS: 60
+      ALL_PIXELS_CACHE_LOCK_TTL_MS: 30000
+      ALL_PIXELS_CACHE_WAIT_MS: 1500
+      ALL_PIXELS_CACHE_GZIP: "true"
+      ALL_PIXELS_MAX_RESPONSE_BYTES: 50000000
+      ALL_PIXELS_CACHE_MAX_BYTES: 30000000
+  redis:
+    image: redis:7-alpine
+    network_mode: host
+    restart: unless-stopped
+    command:
+      - redis-server
+      - --save
+      - ""
+      - --appendonly
+      - "no"
+      - --maxmemory
+      - 512mb
+      - --maxmemory-policy
+      - allkeys-lru
+  graph-node:
+    image: graphprotocol/graph-node:v0.34.0
+    network_mode: host
+    depends_on:
+    - ipfs
+    - postgres
+    restart: on-failure
+    volumes:
+    - ./graph-node-config.toml:/config.toml:ro
+    environment:
+      ipfs: localhost:5001
+      GRAPH_LOG: info
+      GRAPH_NODE_CONFIG: /config.toml
+      node_id: block_ingestor_node
+      ETHEREUM_POLLING_INTERVAL: 30000
+      ETHEREUM_REORG_THRESHOLD: 20
+      GRAPH_ETHEREUM_TARGET_TRIGGERS_PER_BLOCK_RANGE: 100
+  ipfs:
+    image: ipfs/kubo:v0.17.0
+    network_mode: host
+    environment:
+      IPFS_PATH: /data/ipfs
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        set -e
+        if [ ! -f /data/ipfs/config ]; then
+          ipfs init --profile=server
+        fi
+        ipfs config Addresses.Gateway /ip4/127.0.0.1/tcp/8088
+        exec ipfs daemon --migrate=true
+    healthcheck:
+      test: ["CMD-SHELL", "wget --quiet --tries=1 --spider http://localhost:5001/api/v0/version || exit 1"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+      start_period: 10s
+    volumes:
+    - ./data/ipfs:/data/ipfs
+  postgres:
+    image: postgres:14
+    command:
+    - postgres
+    - -cshared_preload_libraries=pg_stat_statements
+    - -cmax_connections=200
+    ports:
+    - "5436:5432"
+    environment:
+      POSTGRES_USER: graph-node
+      POSTGRES_PASSWORD: let-me-in
+      POSTGRES_DB: graph-node
+      PGDATA: /var/lib/postgresql/data
+      POSTGRES_INITDB_ARGS: -E UTF8 --locale=C
+    volumes:
+    - ./data/postgres:/var/lib/postgresql/data

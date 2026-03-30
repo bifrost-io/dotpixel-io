@@ -1,0 +1,18 @@
+[store]
+[store.primary]
+connection = "postgresql://graph-node:let-me-in@localhost:5436/graph-node"
+pool_size = 10
+
+[chains]
+ingestor = "block_ingestor_node"
+
+[chains.testnet]
+shard = "primary"
+provider = [
+  { label = "testnet-rpc", url = "http://localhost:8545/", features = ["archive"] }
+]
+
+[deployment]
+[[deployment.rule]]
+shard = "primary"
+indexers = ["block_ingestor_node"]

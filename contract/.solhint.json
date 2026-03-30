@@ -1,0 +1,19 @@
+{
+    "extends": "solhint:recommended",
+    "rules": {
+        "func-visibility": [
+            "warn",
+            {
+                "ignoreConstructors": true
+            }
+        ],
+        "var-name-mixedcase": [
+            "off"
+        ],
+        "use-natspec": [
+            "off"
+        ],
+        "gas-strict-inequalities": "off",
+        "import-path-check": "off"
+    }
+}

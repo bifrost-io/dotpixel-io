@@ -1,0 +1,161 @@
+# ─── Mutable aggregated entities ───
+
+type Pixel @entity(immutable: false) {
+  id: String!              # "{round}-{x}-{y}"
+  round: BigInt!
+  x: BigInt!
+  y: BigInt!
+  owner: Bytes!            # current owner address
+  colorR: Int!             # uint8
+  colorG: Int!             # uint8
+  colorB: Int!             # uint8
+  price: BigInt!           # last purchase price (from event)
+  buyCount: Int!           # total times bought (for heatmap)
+  lastBoughtAt: BigInt!    # timestamp
+  lastTransactionHash: Bytes!
+}
+
+type User @entity(immutable: false) {
+  id: Bytes!               # user address
+  pixelCount: Int!         # currently owned pixels
+  totalBought: Int!        # total pixels ever bought
+  totalSpent: BigInt!      # sum of prices
+  totalClaimed: BigInt!    # sum of all claimed rewards
+  fomoRewardTotal: BigInt! # sum of premiumToSeller from PixelPremiumDistributed
+  fomoRewardClaimed: BigInt! # sum of FomoRewardClaimed.totalReward
+  fomoRewardUnclaimed: BigInt! # fomoRewardTotal - fomoRewardClaimed (min 0)
+  fomoPrincipalTotal: BigInt! # sum of lastPrice from PixelPremiumDistributed
+  points: BigInt!          # from contract players(addr).points
+  registered: Boolean!
+  inviter: Bytes            # inviter address (nullable)
+  lastActive: BigInt!      # timestamp
+}
+
+# ─── Immutable event log entities ───
+
+type BoughtPixel @entity(immutable: true) {
+  id: Bytes!
+  user: Bytes!             # address
+  round: BigInt!           # uint256
+  x: BigInt!               # uint256
+  y: BigInt!               # uint256
+  colorR: Int!             # uint8
+  colorG: Int!             # uint8
+  colorB: Int!             # uint8
+  price: BigInt!           # uint256 (from event param)
+  blockNumber: BigInt!
+  blockTimestamp: BigInt!
+  transactionHash: Bytes!
+}
+
+type ContributorRewardClaimed @entity(immutable: true) {
+  id: Bytes!
+  user: Bytes!             # address
+  totalReward: BigInt!     # uint256
+  blockNumber: BigInt!
+  blockTimestamp: BigInt!
+  transactionHash: Bytes!
+}
+
+type FomoRewardClaimed @entity(immutable: true) {
+  id: Bytes!
+  user: Bytes!             # address
+  totalReward: BigInt!     # uint256
+  blockNumber: BigInt!
+  blockTimestamp: BigInt!
+  transactionHash: Bytes!
+}
+
+type Initialized @entity(immutable: true) {
+  id: Bytes!
+  version: BigInt!         # uint64
+  blockNumber: BigInt!
+  blockTimestamp: BigInt!
+  transactionHash: Bytes!
+}
+
+type OwnershipTransferred @entity(immutable: true) {
+  id: Bytes!
+  previousOwner: Bytes!    # address
+  newOwner: Bytes!         # address
+  blockNumber: BigInt!
+  blockTimestamp: BigInt!
+  transactionHash: Bytes!
+}
+
+type PeriodFinalized @entity(immutable: true) {
+  id: Bytes!
+  periodIndex: BigInt!     # uint256
+  totalPointsAtEnd: BigInt! # uint256
+  rewardPoolForThisPeriod: BigInt! # uint256
+  blockNumber: BigInt!
+  blockTimestamp: BigInt!
+  transactionHash: Bytes!
+}
+
+type PixelPremiumDistributed @entity(immutable: true) {
+  id: Bytes!
+  lastOwner: Bytes!         # address
+  round: BigInt!            # uint256
+  x: BigInt!                # uint256
+  y: BigInt!                # uint256
+  lastPrice: BigInt!        # uint256
+  premiumToSeller: BigInt!  # uint256
+  blockNumber: BigInt!
+  blockTimestamp: BigInt!
+  transactionHash: Bytes!
+}
+
+type PixelPremiumDistributedLatest @entity(immutable: false) {
+  # "{round}-{x}-{y}" (same scheme as Pixel)
+  id: String!
+  round: BigInt!            # uint256
+  x: BigInt!                # uint256
+  y: BigInt!                # uint256
+  lastPrice: BigInt!       # lastPrice corresponding to the max blockNumber
+  blockNumber: BigInt!
+}
+
+type Registered @entity(immutable: true) {
+  id: Bytes!
+  user: Bytes!             # address
+  inviter: Bytes!          # address
+  blockNumber: BigInt!
+  blockTimestamp: BigInt!
+  transactionHash: Bytes!
+}
+
+type BatchPixelsBoughtLog @entity(immutable: true) {
+  id: Bytes!
+  user: Bytes!                # address
+  inviter: Bytes!             # address
+  totalValue: BigInt!         # uint256
+  totalInviterReward: BigInt! # uint256
+  blockNumber: BigInt!
+  blockTimestamp: BigInt!
+  transactionHash: Bytes!
+}
+
+type ClaimedLog @entity(immutable: true) {
+  id: Bytes!
+  to: Bytes!                  # address
+  amount: BigInt!             # uint256
+  blockNumber: BigInt!
+  blockTimestamp: BigInt!
+  transactionHash: Bytes!
+}
+
+type InviteUserStat @entity(immutable: false) {
+  id: Bytes!                  # inviter address
+  totalInviterReward: BigInt! # accumulated inviter rewards
+  updatedAt: BigInt!
+}
+
+type InviterInviteeStat @entity(immutable: false) {
+  id: String!                 # "{inviterHex}-{inviteeHex}"
+  inviter: Bytes!
+  invitee: Bytes!
+  joinedAt: BigInt!           # earliest registration or first batch activity (see mapping)
+  totalInviterReward: BigInt! # sum of BatchPixelsBought.totalInviterReward for this pair
+  updatedAt: BigInt!
+}

@@ -1,0 +1,56 @@
+specVersion: 1.0.0
+schema:
+  file: ./schema.graphql
+dataSources:
+  - kind: ethereum
+    name: DOTPixel
+    network: testnet
+    source:
+      address: "0x42590f2Da1cA8d3bF43b5C330efeF578d4A51963"
+      abi: DOTPixel
+      startBlock: 6734214
+    mapping:
+      kind: ethereum/events
+      apiVersion: 0.0.7
+      language: wasm/assemblyscript
+      entities:
+        - BatchPixelsBoughtLog
+        - ClaimedLog
+        - InviteUserStat
+        - InviterInviteeStat
+        - BoughtPixel
+        - ContributorRewardClaimed
+        - FomoRewardClaimed
+        - Initialized
+        - OwnershipTransferred
+        - PixelPremiumDistributed
+        - PixelPremiumDistributedLatest
+        - PeriodFinalized
+        - Registered
+        - Pixel
+        - User
+      abis:
+        - name: DOTPixel
+          file: ./abis/DOTPixel.json
+      eventHandlers:
+        - event: BoughtPixel(indexed address,indexed uint256,uint256,uint256,(uint8,uint8,uint8),uint256)
+          handler: handleBoughtPixel
+        - event: BatchPixelsBought(indexed address,indexed address,indexed uint256,uint256[],uint256[],(uint8,uint8,uint8)[],uint256,uint256)
+          handler: handleBatchPixelsBought
+        - event: Claimed(indexed address,uint256)
+          handler: handleClaimed
+        - event: ContributorRewardClaimed(indexed address,uint256)
+          handler: handleContributorRewardClaimed
+        - event: FomoRewardClaimed(indexed address,uint256)
+          handler: handleFomoRewardClaimed
+        - event: Initialized(uint64)
+          handler: handleInitialized
+        - event: OwnershipTransferred(indexed address,indexed address)
+          handler: handleOwnershipTransferred
+        - event: PixelPremiumDistributed(indexed address,indexed uint256,uint256,uint256,uint256,uint256)
+          handler: handlePixelPremiumDistributed
+        - event: PeriodFinalized(indexed uint256,uint256,uint256)
+          handler: handlePeriodFinalized
+        - event: Registered(indexed address,indexed address)
+          handler: handleRegistered
+      file: ./src/dot-pixel.ts

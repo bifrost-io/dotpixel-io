@@ -1,0 +1,20 @@
+overwrite: true
+schema: "https://dot-pixel-bk.liebi.com/subgraphs/name/dot-pixel"
+documents: "lib/graphql/**/*.graphql"
+generates:
+  lib/graphql/types.ts:
+    plugins:
+      - "typescript"
+      - "typescript-operations"
+      - "typescript-urql"
+    config:
+      # Generate types for all GraphQL operations
+      skipTypename: false
+      # Use exact types for better type safety
+      exactOptionalPropertyTypes: true
+      # Add descriptions to generated types
+      addDocBlocks: true
+      # Use Bytes type from GraphQL schema as string in TypeScript
+      scalars:
+        BigInt: "bigint"
+        Bytes: "string"

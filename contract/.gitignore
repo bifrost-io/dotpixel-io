@@ -1,0 +1,26 @@
+node_modules
+.env
+.idea
+.nvmrc
+
+# Hardhat files
+/cache
+/cache_hardhat
+/artifacts
+/artifacts_hardhat
+
+# TypeChain files
+/typechain
+/typechain-types
+
+# solidity-coverage files
+/coverage
+/coverage.json
+lcov.info
+
+# Hardhat Ignition default folder for deployments against a local node
+ignition/deployments/chain-31337
+
+# Hardhat deployments
+deployments/hardhat
+deployments/localhost
